@@ -1,11 +1,14 @@
 ---
-import { site } from "../data/site";
+import { site, festiveMenus } from "../data/site";
 
 // Orari proposti in linea con l'apertura reale del locale (site.openingNotice: "dalle 17:30").
 const times = [
   "17:30", "18:00", "18:30", "19:00", "19:30", "20:00",
   "20:30", "21:00", "21:30", "22:00", "22:30", "23:00",
 ];
+
+// Giorni di festa (src/data/site.ts, festiveMenus): prenotabili anche se di chiusura, con i loro orari.
+const festiveDays = Object.fromEntries(festiveMenus.map((m) => [m.date, m.times]));
 ---
 
 <section id="prenota" class="py-20 lg:py-28 px-6 bg-cream">
@@ -102,20 +105,32 @@ const times = [
   </div>
 </section>
 
-<script define:vars={{ whatsapp: site.whatsapp, venueName: site.name, closedWeekdays: site.closedWeekdays }}>
+<script define:vars={{ whatsapp: site.whatsapp, venueName: site.name, closedWeekdays: site.closedWeekdays, baseTimes: times, festiveDays }}>
   const form = document.getElementById("reservation-form");
   const dateInput = document.getElementById("res-date");
+  const timeSelect = document.getElementById("res-time");
 
-  // Niente prenotazioni nel passato né nei giorni di chiusura (martedì).
+  // Orari proposti: quelli di sempre, o quelli della festa se la data è un giorno di festa (es. pranzo dell'Immacolata).
+  const setTimes = (list) => {
+    if (!timeSelect) return;
+    const current = timeSelect.value;
+    timeSelect.replaceChildren(new Option("Seleziona", "", true, !list.includes(current)));
+    timeSelect.options[0].disabled = true;
+    for (const t of list) timeSelect.add(new Option(t, t, false, t === current));
+  };
+
+  // Niente prenotazioni nel passato né nei giorni di chiusura (martedì), salvo i giorni di festa.
   if (dateInput) {
     const today = new Date();
     const pad = (n) => String(n).padStart(2, "0");
     dateInput.min = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`;
     dateInput.addEventListener("input", () => {
       const [y, m, d] = dateInput.value.split("-").map(Number);
-      const closed = dateInput.value && closedWeekdays.includes(new Date(y, m - 1, d).getDay());
+      const festa = festiveDays[dateInput.value];
+      const closed = dateInput.value && !festa && closedWeekdays.includes(new Date(y, m - 1, d).getDay());
       dateInput.setCustomValidity(closed ? "Il martedì siamo chiusi: scegli un altro giorno." : "");
       if (closed) dateInput.reportValidity();
+      setTimes(festa || baseTimes);
     });
   }
 

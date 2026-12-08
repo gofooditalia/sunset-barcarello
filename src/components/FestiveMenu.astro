@@ -1,0 +1,122 @@
+---
+import { festiveMenus } from "../data/site";
+
+// Menu delle feste a tutto schermo all'apertura della home. Dati e date in src/data/site.ts
+// (festiveMenus): l'HTML c'è sempre, nascosto; lo script lo mostra solo tra `from` e `until`
+// secondo l'ora del visitatore (il sito è statico, l'ora della build non conta).
+---
+
+{festiveMenus.map((m) => (
+  <div
+    class="festive-menu fixed inset-0 z-[80] hidden items-center justify-center bg-navy/85 backdrop-blur-md p-3 sm:p-6"
+    role="dialog"
+    aria-modal="true"
+    aria-label={`${m.title} · ${m.dateLabel}`}
+    data-id={m.id}
+    data-date={m.date}
+    data-from={m.from}
+    data-until={m.until}
+  >
+    <div class="festive-card relative w-full max-w-lg max-h-[calc(100dvh-1.5rem)] overflow-y-auto rounded-3xl border border-gold/40 bg-gradient-to-b from-navy-light to-navy text-cream shadow-2xl">
+      <button
+        type="button"
+        class="festive-close absolute top-3 right-3 z-10 grid place-items-center size-10 rounded-full bg-white/10 hover:bg-white/20 text-cream transition-colors"
+        aria-label="Chiudi il menu"
+      >
+        <svg viewBox="0 0 24 24" class="size-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12" /></svg>
+      </button>
+
+      <div class="px-7 pt-9 pb-7 sm:px-10 text-center">
+        <img src="/images/logo-bianco.webp" alt="Sunset Barcarello" class="mx-auto h-14 w-auto" />
+        <p class="mt-6 text-gold uppercase tracking-[0.3em] text-xs font-semibold">✦ {m.dateLabel} ✦</p>
+        <h2 class="mt-2 text-4xl sm:text-5xl font-bold text-white leading-tight">{m.title}</h2>
+        <p class="mt-2 text-lg text-cream/85">{m.when}</p>
+
+        <div class="mx-auto my-6 flex items-center justify-center gap-3" aria-hidden="true">
+          <span class="h-px w-16 bg-gradient-to-r from-transparent to-gold"></span>
+          <span class="text-gold">✦</span>
+          <span class="h-px w-16 bg-gradient-to-l from-transparent to-gold"></span>
+        </div>
+
+        <div class="space-y-5">
+          {m.courses.map((c) => (
+            <div>
+              <p class="text-gold uppercase tracking-[0.25em] text-xs font-bold">{c.label}</p>
+              <ul class="mt-1.5 space-y-0.5 font-display text-lg sm:text-xl text-white">
+                {c.items.map((item) => <li>{item}</li>)}
+              </ul>
+            </div>
+          ))}
+        </div>
+
+        <p class="mt-6 text-sm text-cream/80">{m.drinks}</p>
+        <p class="mt-4 font-display text-white">
+          <span class="text-5xl font-bold text-gold">{m.price}</span>
+          <span class="ml-1 text-lg text-cream/85">{m.priceNote}</span>
+        </p>
+
+        <!-- pulsanti sempre visibili in fondo alla scheda, anche quando sul telefono il menu va scorso -->
+        <div class="sticky bottom-0 -mx-7 sm:-mx-10 -mb-7 mt-5 px-7 pt-4 pb-6 flex flex-wrap justify-center gap-3 bg-gradient-to-t from-navy from-70% to-navy/0">
+          <a
+            href="#prenota"
+            class="festive-book inline-flex items-center h-12 px-5 sm:px-7 rounded-lg bg-primary-dark text-white font-black tracking-widest uppercase text-sm hover:bg-[#9a3716] shadow-lg shadow-primary/30 transition-all active:scale-95"
+          >
+            Prenota
+          </a>
+          <button
+            type="button"
+            class="festive-close inline-flex items-center h-12 px-5 sm:px-7 rounded-lg bg-white/10 hover:bg-white/20 text-cream font-semibold transition-colors"
+          >
+            Entra nel sito
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+))}
+
+<script is:inline>
+  (() => {
+    const KEY = "sunset-menu-feste-chiusi";
+    const chiusi = () => {
+      try { return JSON.parse(sessionStorage.getItem(KEY) || "[]"); } catch { return []; }
+    };
+    const now = new Date();
+    const el = [...document.querySelectorAll(".festive-menu")].find(
+      (m) => now >= new Date(m.dataset.from) && now < new Date(m.dataset.until) && !chiusi().includes(m.dataset.id),
+    );
+    if (!el) return;
+
+    const prevOverflow = document.body.style.overflow;
+    const chiudi = () => {
+      try { sessionStorage.setItem(KEY, JSON.stringify([...chiusi(), el.dataset.id])); } catch {}
+      el.classList.add("hidden");
+      el.classList.remove("flex");
+      document.body.style.overflow = prevOverflow;
+      document.removeEventListener("keydown", onKey);
+    };
+    const onKey = (e) => { if (e.key === "Escape") chiudi(); };
+
+    el.classList.remove("hidden");
+    el.classList.add("flex");
+    document.body.style.overflow = "hidden";
+    document.addEventListener("keydown", onKey);
+    el.querySelectorAll(".festive-close").forEach((b) => b.addEventListener("click", chiudi));
+    // clic sullo sfondo scuro, fuori dalla scheda, chiude
+    el.addEventListener("click", (e) => { if (e.target === el) chiudi(); });
+
+    // "Prenota": chiude e apre il modulo con la data della festa già scelta
+    el.querySelector(".festive-book")?.addEventListener("click", () => {
+      chiudi();
+      const date = document.getElementById("res-date");
+      if (date) {
+        date.value = el.dataset.date;
+        date.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+    });
+
+    // se la pagina resta aperta oltre `until` (es. la mezzanotte), il menu si chiude da solo
+    const restano = new Date(el.dataset.until).getTime() - now.getTime();
+    if (restano < 2 ** 31) setTimeout(() => { el.classList.add("hidden"); el.classList.remove("flex"); document.body.style.overflow = prevOverflow; }, restano);
+  })();
+</script>

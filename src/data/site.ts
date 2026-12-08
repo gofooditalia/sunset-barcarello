@@ -49,6 +49,35 @@ export const site = {
   },
 };
 
+/**
+ * Menu delle feste a tutto schermo sulla home (Immacolata, Natale, Capodanno...).
+ * Compare tra `from` e `until` (ora di Roma, con offset) e sparisce da solo, anche a pagina aperta:
+ * non serve ripubblicare il sito per toglierlo. Chiuso dal visitatore, non ricompare nella stessa visita.
+ * `date` apre quel giorno nel modulo prenotazioni anche se è di chiusura (martedì), con gli orari di `times`.
+ */
+export const festiveMenus = [
+  {
+    // Dal post del locale (TikTok, 17/11/2026). Aperti a pranzo e a cena (Giorgio, 08/12/2026).
+    id: "immacolata-2026",
+    date: "2026-12-08",
+    dateLabel: "Martedì 8 dicembre",
+    title: "Menu dell'Immacolata",
+    when: "A pranzo e a cena",
+    courses: [
+      { label: "Antipasti", items: ["Insalata di mare", "Baccalà fritto con crema di patate", "Zuppa di cozze", "Ostrica"] },
+      { label: "Primi", items: ["Risotto con zucchine, fiori di zucca e gamberi", "Busiata con pesce spada e melanzane"] },
+      { label: "Secondo", items: ["Frittura mista di pesce"] },
+      { label: "Dolce", items: ["Cassatella con la ricotta"] },
+    ],
+    drinks: "Acqua, Coca-Cola e vino inclusi",
+    price: "40 €",
+    priceNote: "a persona",
+    times: ["12:30", "13:00", "13:30", "14:00", "17:30", "18:00", "18:30", "19:00", "19:30", "20:00", "20:30", "21:00", "21:30", "22:00", "22:30", "23:00"],
+    from: "2026-12-08T00:00:00+01:00",
+    until: "2026-12-09T00:00:00+01:00",
+  },
+];
+
 /** Le anime del locale, mostrate nella sezione menu/highlights. Basate sul menu digitale GO!Food reale. */
 export const highlights = [
   {
