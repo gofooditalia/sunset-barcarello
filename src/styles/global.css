@@ -30,3 +30,24 @@ body {
 h1, h2, h3, .font-display {
   font-family: var(--font-display);
 }
+
+/* Neve leggera delle feste sulla testata (src/components/FestiveSnow.astro) */
+@keyframes sunset-snowfall {
+  0% { transform: translate3d(0, -10vh, 0) rotate(0deg); }
+  50% { transform: translate3d(18px, 50vh, 0) rotate(160deg); }
+  100% { transform: translate3d(-10px, 110vh, 0) rotate(320deg); }
+}
+.sunset-snowflake {
+  position: absolute;
+  top: 0;
+  color: rgba(255, 255, 255, 0.85);
+  text-shadow: 0 0 6px rgba(255, 255, 255, 0.6);
+  animation-name: sunset-snowfall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+  user-select: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sunset-snowflake { display: none; }
+}

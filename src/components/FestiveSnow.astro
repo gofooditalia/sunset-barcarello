@@ -1,0 +1,46 @@
+---
+import { festive } from "../data/site";
+
+// Neve leggera sulla testata durante le feste (come su Villa Pensabene). Si spegne da sola dopo
+// festive.snowUntil, o subito con festive.snow: false (src/data/site.ts). Niente neve per chi
+// ha chiesto al telefono meno animazioni (prefers-reduced-motion, in global.css).
+// Posizioni fisse, niente Math.random: stesso risultato a ogni caricamento.
+const FLAKES = [
+  { left: 4, size: 10, duration: 14, delay: 0 },
+  { left: 11, size: 16, duration: 19, delay: 6 },
+  { left: 19, size: 9, duration: 12, delay: 3 },
+  { left: 27, size: 14, duration: 17, delay: 9 },
+  { left: 35, size: 11, duration: 15, delay: 1 },
+  { left: 43, size: 18, duration: 21, delay: 7 },
+  { left: 51, size: 10, duration: 13, delay: 4 },
+  { left: 59, size: 15, duration: 18, delay: 11 },
+  { left: 67, size: 9, duration: 12, delay: 2 },
+  { left: 75, size: 17, duration: 20, delay: 8 },
+  { left: 83, size: 12, duration: 16, delay: 5 },
+  { left: 91, size: 14, duration: 18, delay: 10 },
+  { left: 96, size: 10, duration: 14, delay: 12 },
+];
+---
+
+{festive.snow && (
+  <div
+    id="festive-snow"
+    aria-hidden="true"
+    class="hidden absolute inset-0 z-[5] overflow-hidden pointer-events-none"
+    data-until={festive.snowUntil}
+  >
+    {FLAKES.map((f) => (
+      <span
+        class="sunset-snowflake"
+        style={`left:${f.left}%;font-size:${f.size}px;animation-duration:${f.duration}s;animation-delay:-${f.delay}s`}
+      >❄</span>
+    ))}
+  </div>
+)}
+
+<script is:inline>
+  (() => {
+    const snow = document.getElementById("festive-snow");
+    if (snow && new Date() < new Date(snow.dataset.until)) snow.classList.remove("hidden");
+  })();
+</script>

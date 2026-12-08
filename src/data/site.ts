@@ -50,10 +50,27 @@ export const site = {
 };
 
 /**
+ * Le feste sul sito: sezione "Feste" nella home (una scheda per ogni voce di festiveMenus, che sparisce
+ * da sola dopo il suo `until`), richiamo nella testata e neve leggera sulla testata fino a `snowUntil`.
+ * Finite le feste non serve toccare niente: sezione, richiamo e neve spariscono da soli.
+ */
+export const festive = {
+  sectionId: "feste",
+  badge: "Natale 2026 al Sunset",
+  title: "Le feste al Sunset 🎄",
+  description:
+    "Le feste sono più belle a tavola, davanti al mare. Ecco i menu che abbiamo preparato per l'Immacolata, il Natale e il Capodanno: prenota per tempo il tuo tavolo.",
+  heroCtaLabel: "🎄 Scopri i menu delle feste",
+  snow: true, // false spegne subito la neve
+  snowUntil: "2027-01-07T00:00:00+01:00",
+};
+
+/**
  * Menu delle feste a tutto schermo sulla home (Immacolata, Natale, Capodanno...).
  * Compare tra `from` e `until` (ora di Roma, con offset) e sparisce da solo, anche a pagina aperta:
  * non serve ripubblicare il sito per toglierlo. Chiuso dal visitatore, non ricompare nella stessa visita.
  * `date` apre quel giorno nel modulo prenotazioni anche se è di chiusura (martedì), con gli orari di `times`.
+ * Le stesse voci sono le schede della sezione "Feste", visibili fino a `until`.
  */
 export const festiveMenus = [
   {
@@ -96,6 +113,27 @@ export const festiveMenus = [
     times: ["12:30", "13:00", "13:30", "14:00", "17:30", "18:00", "18:30", "19:00", "19:30", "20:00", "20:30", "21:00", "21:30", "22:00", "22:30", "23:00"],
     from: "2026-12-09T00:00:00+01:00",
     until: "2026-12-26T00:00:00+01:00",
+  },
+  {
+    // Dal post del locale (TikTok, 17/11/2026); prezzo (coperto nella foto) e orario confermati da Giorgio (08/12/2026).
+    // Compare insieme al menu di Natale, per far prenotare il cenone per tempo.
+    id: "capodanno-2026",
+    date: "2026-12-31",
+    dateLabel: "Giovedì 31 dicembre",
+    title: "Cenone di Capodanno",
+    when: "Dalle 20:00",
+    courses: [
+      { label: "Antipasti", items: ["Insalata di mare", "Tris di fumé", "Baccalà fritto", "Zuppa di cozze", "Ostrica"] },
+      { label: "Primi", items: ["Risotto con gambero rosso e finocchietto", "Calamarata ai frutti di mare"] },
+      { label: "Secondo", items: ["Frittura di calamari e gambero rosso"] },
+      { label: "Dolci", items: ["Tiramisù", "Panettone, pandoro e cassata siciliana"] },
+    ],
+    drinks: "Bollicine per tutti, acqua e Coca-Cola incluse",
+    price: "60 €",
+    priceNote: "a persona",
+    times: ["20:00", "20:30", "21:00"],
+    from: "2026-12-09T00:00:00+01:00",
+    until: "2027-01-01T00:00:00+01:00",
   },
 ];
 

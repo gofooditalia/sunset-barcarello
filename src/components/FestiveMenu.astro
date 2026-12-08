@@ -2,78 +2,91 @@
 import { festiveMenus } from "../data/site";
 
 // Menu delle feste a tutto schermo all'apertura della home. Dati e date in src/data/site.ts
-// (festiveMenus): l'HTML c'è sempre, nascosto; lo script lo mostra solo tra `from` e `until`
+// (festiveMenus): l'HTML c'è sempre, nascosto; lo script mostra solo le schede tra `from` e `until`
 // secondo l'ora del visitatore (il sito è statico, l'ora della build non conta).
+// Più feste nello stesso periodo (es. Natale e Capodanno) stanno nella stessa finestra:
+// affiancate sul computer, da scorrere di lato sul telefono.
 ---
 
-{festiveMenus.map((m) => (
-  <div
-    class="festive-menu fixed inset-0 z-[80] hidden items-center justify-center bg-navy/85 backdrop-blur-md p-3 sm:p-6"
-    role="dialog"
-    aria-modal="true"
-    aria-label={`${m.title} · ${m.dateLabel}`}
-    data-id={m.id}
-    data-date={m.date}
-    data-from={m.from}
-    data-until={m.until}
+<div
+  id="festive-overlay"
+  class="fixed inset-0 z-[80] hidden flex-col bg-navy/85 backdrop-blur-md"
+  role="dialog"
+  aria-modal="true"
+  aria-label="I menu delle feste"
+>
+  <button
+    type="button"
+    class="festive-close absolute top-3 right-3 z-20 grid place-items-center size-10 rounded-full bg-white/15 hover:bg-white/25 text-cream transition-colors"
+    aria-label="Chiudi i menu"
   >
-    <div class="festive-card relative w-full max-w-lg max-h-[calc(100dvh-1.5rem)] overflow-y-auto rounded-3xl border border-gold/40 bg-gradient-to-b from-navy-light to-navy text-cream shadow-2xl">
-      <button
-        type="button"
-        class="festive-close absolute top-3 right-3 z-10 grid place-items-center size-10 rounded-full bg-white/10 hover:bg-white/20 text-cream transition-colors"
-        aria-label="Chiudi il menu"
+    <svg viewBox="0 0 24 24" class="size-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12" /></svg>
+  </button>
+
+  <!-- le schede: affiancate e centrate; se non stanno nello schermo si scorrono di lato -->
+  <div class="festive-track flex-1 min-h-0 flex items-center gap-4 sm:gap-6 overflow-x-auto [scrollbar-width:none] snap-x snap-mandatory px-4 sm:px-8 pt-14 sm:pt-6 pb-3 [justify-content:safe_center]">
+    {festiveMenus.map((m) => (
+      <div
+        class="festive-card hidden relative shrink-0 snap-center w-[calc(100vw-3.5rem)] sm:w-[26rem] max-h-full overflow-y-auto rounded-3xl border border-gold/40 bg-gradient-to-b from-navy-light to-navy text-cream shadow-2xl"
+        aria-label={`${m.title} · ${m.dateLabel}`}
+        data-id={m.id}
+        data-title={m.title}
+        data-date={m.date}
+        data-from={m.from}
+        data-until={m.until}
       >
-        <svg viewBox="0 0 24 24" class="size-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12" /></svg>
-      </button>
+        <div class="px-6 pt-8 pb-7 sm:px-9 text-center">
+          <img src="/images/logo-bianco.webp" alt="Sunset Barcarello" class="mx-auto h-12 w-auto" />
+          <p class="mt-5 text-gold uppercase tracking-[0.3em] text-xs font-semibold">✦ {m.dateLabel} ✦</p>
+          <h2 class="mt-2 text-4xl font-bold text-white leading-tight">{m.title}</h2>
+          <p class="mt-2 text-lg text-cream/85">{m.when}</p>
 
-      <div class="px-7 pt-9 pb-7 sm:px-10 text-center">
-        <img src="/images/logo-bianco.webp" alt="Sunset Barcarello" class="mx-auto h-14 w-auto" />
-        <p class="mt-6 text-gold uppercase tracking-[0.3em] text-xs font-semibold">✦ {m.dateLabel} ✦</p>
-        <h2 class="mt-2 text-4xl sm:text-5xl font-bold text-white leading-tight">{m.title}</h2>
-        <p class="mt-2 text-lg text-cream/85">{m.when}</p>
+          <div class="mx-auto my-5 flex items-center justify-center gap-3" aria-hidden="true">
+            <span class="h-px w-16 bg-gradient-to-r from-transparent to-gold"></span>
+            <span class="text-gold">✦</span>
+            <span class="h-px w-16 bg-gradient-to-l from-transparent to-gold"></span>
+          </div>
 
-        <div class="mx-auto my-6 flex items-center justify-center gap-3" aria-hidden="true">
-          <span class="h-px w-16 bg-gradient-to-r from-transparent to-gold"></span>
-          <span class="text-gold">✦</span>
-          <span class="h-px w-16 bg-gradient-to-l from-transparent to-gold"></span>
-        </div>
+          <div class="space-y-4">
+            {m.courses.map((c) => (
+              <div>
+                <p class="text-gold uppercase tracking-[0.25em] text-xs font-bold">{c.label}</p>
+                <ul class="mt-1.5 space-y-0.5 font-display text-lg text-white">
+                  {c.items.map((item) => <li>{item}</li>)}
+                </ul>
+              </div>
+            ))}
+          </div>
 
-        <div class="space-y-5">
-          {m.courses.map((c) => (
-            <div>
-              <p class="text-gold uppercase tracking-[0.25em] text-xs font-bold">{c.label}</p>
-              <ul class="mt-1.5 space-y-0.5 font-display text-lg sm:text-xl text-white">
-                {c.items.map((item) => <li>{item}</li>)}
-              </ul>
-            </div>
-          ))}
-        </div>
+          <p class="mt-5 text-sm text-cream/80">{m.drinks}</p>
+          <p class="mt-3 font-display text-white">
+            <span class="text-5xl font-bold text-gold">{m.price}</span>
+            <span class="ml-1 text-lg text-cream/85">{m.priceNote}</span>
+          </p>
 
-        <p class="mt-6 text-sm text-cream/80">{m.drinks}</p>
-        <p class="mt-4 font-display text-white">
-          <span class="text-5xl font-bold text-gold">{m.price}</span>
-          <span class="ml-1 text-lg text-cream/85">{m.priceNote}</span>
-        </p>
-
-        <!-- pulsanti sempre visibili in fondo alla scheda, anche quando sul telefono il menu va scorso -->
-        <div class="sticky bottom-0 -mx-7 sm:-mx-10 -mb-7 mt-5 px-7 pt-4 pb-6 flex flex-wrap justify-center gap-3 bg-gradient-to-t from-navy from-70% to-navy/0">
-          <a
-            href="#prenota"
-            class="festive-book inline-flex items-center h-12 px-5 sm:px-7 rounded-lg bg-primary-dark text-white font-black tracking-widest uppercase text-sm hover:bg-[#9a3716] shadow-lg shadow-primary/30 transition-all active:scale-95"
-          >
-            Prenota
-          </a>
-          <button
-            type="button"
-            class="festive-close inline-flex items-center h-12 px-5 sm:px-7 rounded-lg bg-white/10 hover:bg-white/20 text-cream font-semibold transition-colors"
-          >
-            Entra nel sito
-          </button>
+          <!-- pulsanti sempre visibili in fondo alla scheda, anche quando il menu va scorso -->
+          <div class="sticky bottom-0 -mx-6 sm:-mx-9 -mb-7 mt-5 px-6 pt-4 pb-6 flex justify-center gap-3 bg-gradient-to-t from-navy from-70% to-navy/0">
+            <a
+              href="#prenota"
+              class="festive-book inline-flex items-center h-12 px-4 sm:px-7 rounded-lg bg-primary-dark text-white font-black tracking-widest uppercase text-sm hover:bg-[#9a3716] shadow-lg shadow-primary/30 transition-all active:scale-95"
+            >
+              Prenota
+            </a>
+            <button
+              type="button"
+              class="festive-close inline-flex items-center h-12 px-4 sm:px-7 rounded-lg bg-white/10 hover:bg-white/20 text-cream font-semibold transition-colors"
+            >
+              Entra nel sito
+            </button>
+          </div>
         </div>
       </div>
-    </div>
+    ))}
   </div>
-))}
+
+  <!-- con più menu, sul telefono: avviso che si scorre di lato -->
+  <p class="festive-hint hidden shrink-0 pb-4 text-center text-sm font-semibold text-gold"></p>
+</div>
 
 <script is:inline>
   (() => {
@@ -81,42 +94,70 @@ import { festiveMenus } from "../data/site";
     const chiusi = () => {
       try { return JSON.parse(sessionStorage.getItem(KEY) || "[]"); } catch { return []; }
     };
+    const overlay = document.getElementById("festive-overlay");
+    if (!overlay) return;
     const now = new Date();
-    const el = [...document.querySelectorAll(".festive-menu")].find(
-      (m) => now >= new Date(m.dataset.from) && now < new Date(m.dataset.until) && !chiusi().includes(m.dataset.id),
+    const visibili = [...overlay.querySelectorAll(".festive-card")].filter(
+      (c) => now >= new Date(c.dataset.from) && now < new Date(c.dataset.until) && !chiusi().includes(c.dataset.id),
     );
-    if (!el) return;
+    if (visibili.length === 0) return;
 
     const prevOverflow = document.body.style.overflow;
-    const chiudi = () => {
-      try { sessionStorage.setItem(KEY, JSON.stringify([...chiusi(), el.dataset.id])); } catch {}
-      el.classList.add("hidden");
-      el.classList.remove("flex");
+    const hint = overlay.querySelector(".festive-hint");
+    const nascondi = () => {
+      overlay.classList.add("hidden");
+      overlay.classList.remove("flex");
       document.body.style.overflow = prevOverflow;
       document.removeEventListener("keydown", onKey);
     };
+    // chiuso dal visitatore: per il resto della visita non ricompare
+    const chiudi = () => {
+      try { sessionStorage.setItem(KEY, JSON.stringify([...chiusi(), ...visibili.map((c) => c.dataset.id)])); } catch {}
+      nascondi();
+    };
     const onKey = (e) => { if (e.key === "Escape") chiudi(); };
+    const aggiornaAvviso = () => {
+      const attive = visibili.filter((c) => !c.classList.contains("hidden"));
+      if (attive.length > 1) {
+        hint.textContent = "Scorri per vedere anche: " + attive.slice(1).map((c) => c.dataset.title).join(", ") + " →";
+        hint.classList.remove("hidden");
+        hint.classList.add("sm:hidden");
+      } else {
+        hint.classList.add("hidden");
+      }
+    };
 
-    el.classList.remove("hidden");
-    el.classList.add("flex");
+    visibili.forEach((c) => c.classList.remove("hidden"));
+    aggiornaAvviso();
+    overlay.classList.remove("hidden");
+    overlay.classList.add("flex");
     document.body.style.overflow = "hidden";
     document.addEventListener("keydown", onKey);
-    el.querySelectorAll(".festive-close").forEach((b) => b.addEventListener("click", chiudi));
-    // clic sullo sfondo scuro, fuori dalla scheda, chiude
-    el.addEventListener("click", (e) => { if (e.target === el) chiudi(); });
+    overlay.querySelectorAll(".festive-close").forEach((b) => b.addEventListener("click", chiudi));
+    // clic sullo sfondo scuro, fuori dalle schede, chiude
+    const track = overlay.querySelector(".festive-track");
+    overlay.addEventListener("click", (e) => { if (e.target === overlay || e.target === track) chiudi(); });
 
-    // "Prenota": chiude e apre il modulo con la data della festa già scelta
-    el.querySelector(".festive-book")?.addEventListener("click", () => {
-      chiudi();
-      const date = document.getElementById("res-date");
-      if (date) {
-        date.value = el.dataset.date;
-        date.dispatchEvent(new Event("input", { bubbles: true }));
+    for (const card of visibili) {
+      // "Prenota": chiude e apre il modulo con la data di quella festa già scelta
+      card.querySelector(".festive-book")?.addEventListener("click", () => {
+        chiudi();
+        const date = document.getElementById("res-date");
+        if (date) {
+          date.value = card.dataset.date;
+          date.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+      });
+      // se la pagina resta aperta oltre `until` (es. la mezzanotte), la scheda sparisce da sola;
+      // se non ne resta nessuna, si chiude la finestra
+      const restano = new Date(card.dataset.until).getTime() - now.getTime();
+      if (restano < 2 ** 31) {
+        setTimeout(() => {
+          card.classList.add("hidden");
+          aggiornaAvviso();
+          if (visibili.every((c) => c.classList.contains("hidden"))) nascondi();
+        }, restano);
       }
-    });
-
-    // se la pagina resta aperta oltre `until` (es. la mezzanotte), il menu si chiude da solo
-    const restano = new Date(el.dataset.until).getTime() - now.getTime();
-    if (restano < 2 ** 31) setTimeout(() => { el.classList.add("hidden"); el.classList.remove("flex"); document.body.style.overflow = prevOverflow; }, restano);
+    }
   })();
 </script>
