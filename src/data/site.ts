@@ -76,6 +76,27 @@ export const festiveMenus = [
     from: "2026-12-08T00:00:00+01:00",
     until: "2026-12-09T00:00:00+01:00",
   },
+  {
+    // Dal post del locale (TikTok, 17/11/2026); "Ravioli di cernia con gambero rosso" e pranzo e cena confermati da Giorgio (08/12/2026).
+    // Compare da subito dopo l'Immacolata fino alla fine di Natale, per far prenotare per tempo.
+    id: "natale-2026",
+    date: "2026-12-25",
+    dateLabel: "Venerdì 25 dicembre",
+    title: "Menu di Natale",
+    when: "A pranzo e a cena",
+    courses: [
+      { label: "Antipasti", items: ["Insalata di mare", "Polpette di sarde alla siciliana", "Polipetti alla luciana", "Cozze scoppiate", "Ostrica"] },
+      { label: "Primi", items: ["Risotto ai frutti di mare", "Ravioli di cernia con gambero rosso"] },
+      { label: "Secondo", items: ["Baccalà alla siciliana"] },
+      { label: "Dolce", items: ["Cassata al forno"] },
+    ],
+    drinks: "Acqua, Coca-Cola e vino inclusi",
+    price: "50 €",
+    priceNote: "a persona",
+    times: ["12:30", "13:00", "13:30", "14:00", "17:30", "18:00", "18:30", "19:00", "19:30", "20:00", "20:30", "21:00", "21:30", "22:00", "22:30", "23:00"],
+    from: "2026-12-09T00:00:00+01:00",
+    until: "2026-12-26T00:00:00+01:00",
+  },
 ];
 
 /** Le anime del locale, mostrate nella sezione menu/highlights. Basate sul menu digitale GO!Food reale. */
